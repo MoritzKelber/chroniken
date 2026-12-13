@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Musik in den Städtechroniken</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Arbeitsansicht für ein Quellenkorpus: Filterleiste oben, dichte Liste darunter, Zitate in Serife */
+  --bg: #f5f6f8;
+  --panel: #ffffff;
+  --ink: #1d2433;
+  --muted: #5d6677;
+  --line: #dde1e8;
+  --accent: #23477a;
+  --accent-soft: #e3eaf5;
+  --hit: #fbe7a6;
+  --beleg: #2e6b45; --beleg-bg: #e2f1e7;
+  --rand: #7a5a12; --rand-bg: #f6ecd2;
+  --glocke: #4f5a6e; --glocke-bg: #e7eaf0;
+  --font-ui: "IBM Plex Sans", system-ui, sans-serif;
+  --font-text: "IBM Plex Serif", Georgia, serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161d; --panel: #1a1f29; --ink: #e4e8ef; --muted: #9aa3b3; --line: #2b3240;
+    --accent: #8fb0e3; --accent-soft: #233149; --hit: #5c4b12;
+    --beleg: #8fd3a6; --beleg-bg: #1f3428; --rand: #e2c37a; --rand-bg: #3a3018; --glocke: #b5bdcc; --glocke-bg: #2a303c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161d; --panel: #1a1f29; --ink: #e4e8ef; --muted: #9aa3b3; --line: #2b3240;
+  --accent: #8fb0e3; --accent-soft: #233149; --hit: #5c4b12;
+  --beleg: #8fd3a6; --beleg-bg: #1f3428; --rand: #e2c37a; --rand-bg: #3a3018; --glocke: #b5bdcc; --glocke-bg: #2a303c;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font-ui); }
+header { padding: 20px 20px 0; max-width: 1200px; margin: 0 auto; }
+h1 { font: 600 22px/1.25 var(--font-ui); margin: 0 0 4px; text-wrap: balance; }
+.sub { color: var(--muted); font-size: 14px; margin: 0; }
+nav { display: flex; gap: 4px; margin-top: 16px; border-bottom: 1px solid var(--line); }
+nav a { padding: 8px 14px; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; font-weight: 500; }
+nav a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); }
+nav a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+main { max-width: 1200px; margin: 0 auto; padding: 16px 20px 40px; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.field { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
+.field input, .field select { font: 14px var(--font-ui); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-width: 0; }
+.field input[type="number"] { width: 84px; }
+.grow { flex: 1 1 220px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { font: 500 13px var(--font-ui); border: 1px solid var(--line); background: var(--bg); color: var(--muted); padding: 5px 10px; border-radius: 999px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.status { margin: 14px 2px 8px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.list { display: flex; flex-direction: column; gap: 8px; }
+.item { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; display: grid; grid-template-columns: 64px 1fr; gap: 4px 14px; }
+
+.item { position: relative; }
+.fav { position: absolute; top: 6px; right: 8px; border: 0; background: none; font-size: 20px; line-height: 1; cursor: pointer; color: var(--muted); padding: 4px; }
+.fav[aria-pressed="true"] { color: #c8961a; }
+.fav:hover { color: #c8961a; }
+.item .title { padding-right: 30px; }
+.favbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.favnote { font-size: 12px; color: var(--muted); }
+.year { font: 600 15px var(--font-ui); font-variant-numeric: tabular-nums; color: var(--accent); }
+.year small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
+.title { font-weight: 500; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.pill { font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+.p-Beleg { color: var(--beleg); background: var(--beleg-bg); }
+.p-Randbeleg, .p-unsicher { color: var(--rand); background: var(--rand-bg); }
+.p-Glocke { color: var(--glocke); background: var(--glocke-bg); }
+.quote { font: 14.5px/1.6 var(--font-text); margin: 8px 0 2px; color: var(--ink); max-width: 90ch; }
+mark { background: var(--hit); color: inherit; border-radius: 2px; padding: 0 1px; }
+.item a, .hit a { color: var(--accent); }
+details summary { cursor: pointer; color: var(--accent); font-size: 13px; width: fit-content; }
+.hit { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+.hit .quote { margin-top: 4px; }
+.more { margin: 14px auto 0; display: block; font: 500 14px var(--font-ui); background: var(--accent); color: var(--panel); border: 0; border-radius: 6px; padding: 8px 16px; cursor: pointer; }
+.loading { color: var(--muted); padding: 20px 2px; }
+.err { color: #b42318; font-size: 13px; }
+@media (max-width: 560px) { .item { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Musik in den Städtechroniken</h1>
+  <p class="sub">Die Chroniken der deutschen Städte: Augsburg, Nürnberg, Regensburg u. a., Braunschweig, Magdeburg, Straßburg, Köln, Lübeck, Mainz, Soest, Duisburg, Dortmund, Neuss (31 Bände) · die Basler Chroniken (6 Bände) · dazu Richentals Konzilschronik (MGH-Edition) die Zimmerische Chronik und Lirers Schwäbische Chronik (Wikisource) · lateinische Chroniken und Viten der MGH (Scriptores rerum Germanicarum, 50 Bände) · das Kölner Buch Weinsberg (Bd. 1–4) · Spalatins Leben Friedrichs des Weisen · Leodius, Annales Palatini · Bartholomäus Sastrows Lebensbeschreibung · das Tagebuch des Lucas Rem · OCR von MDZ und digibus · Fundstellen bis 1700</p>
+  <p class="sub">Herunterladen: <a href="download/musikbelege.xlsx">Excel</a> · <a href="download/musikbelege.csv">CSV</a> · <a href="https://github.com/MoritzKelber/chroniken">Quellcode und Bewertungen</a></p>
+  <nav>
+    <a href="#belege" id="tab-belege">Belege</a>
+    <a href="#suche" id="tab-suche">Volltextsuche</a>
+  </nav>
+</header>
+<main>
+  <section id="view-belege">
+    <form class="filters" id="f-belege">
+      <div class="field"><span>Bewertung</span>
+        <div class="chips" id="chips-bew"></div></div>
+      <div class="field"><label for="f-stadt">Stadt</label><select id="f-stadt"><option value="">alle</option></select></div>
+      <div class="field"><label for="f-bereich">Bereich</label><select id="f-bereich"><option value="">alle</option></select></div>
+      <div class="field"><label for="f-band">Band</label><select id="f-band"><option value="">alle</option></select></div>
+      <div class="field"><label for="f-von">Jahr von</label><input type="number" id="f-von" min="1000" max="1700" placeholder="1000"></div>
+      <div class="field"><label for="f-bis">bis</label><input type="number" id="f-bis" min="1000" max="1700" placeholder="1700"></div>
+      <div class="field grow"><label for="f-text">Stichwort (Beschreibung, Zitat, Kategorie)</label><input type="search" id="f-text" placeholder="z. B. trumet, Tanzhaus, Kantorei"></div>
+    </form>
+    <div class="favbar"><button type="button" class="chip" id="chip-fav" aria-pressed="false">★ nur Favoriten · <span id="fav-n">0</span></button><span class="favnote" id="fav-note"></span></div>
+    <div class="status" id="st-belege"></div>
+    <div class="list" id="list-belege"><div class="loading">Belege werden geladen …</div></div>
+    <button class="more" id="more-belege" type="button" hidden>Weitere anzeigen</button>
+  </section>
+
+  <section id="view-suche" hidden>
+    <form class="filters" id="f-suche">
+      <div class="field grow"><label for="s-q">Suchbegriff oder regulärer Ausdruck</label><input type="search" id="s-q" placeholder="z. B. pf[ei]+f+er|stattpfeif" autocomplete="off"></div>
+      <div class="field"><label for="s-band">Band</label><select id="s-band"><option value="">alle</option></select></div>
+      <div class="field"><label for="s-zone">Bereich der Seite</label><select id="s-zone">
+        <option value="text">Quellentext</option><option value="notes">Anmerkungen</option><option value="">alles</option></select></div>
+      <div class="field"><label for="s-kind">Seiten</label><select id="s-kind">
+        <option value="Q">nur Quellenseiten</option><option value="">auch Einleitungen</option></select></div>
+      <div class="field"><span>&nbsp;</span><button class="chip" type="submit" aria-pressed="true">Suchen</button></div>
+    </form>
+    <div class="status" id="st-suche">Groß- und Kleinschreibung wird ignoriert. Silbentrennungen am Zeilenende sind aufgelöst.</div>
+    <div class="list" id="list-suche"></div>
+    <button class="more" id="more-suche" type="button" hidden>Weitere Treffer</button>
+  </section>
+</main>
+
+<script>
+const VOLNAME = {WB1:'Buch Weinsberg 1 (1886)',WB2:'Buch Weinsberg 2 (1887)',WB3:'Buch Weinsberg 3 (1897)',WB4:'Buch Weinsberg 4 (1898)',SP:'Spalatins historischer Nachlass 1 (1851)',LR:'Tagebuch des Lucas Rem (1861)',SA1:'Sastrow, Herkommen 1 (1823)',SA2:'Sastrow, Herkommen 2 (1824)',SA3:'Sastrow, Herkommen 3 (1824)',LE:'Leodius, Annales Palatini (1665)',MGN1:'Heinrich Taube von Selbach, Chronik (MGH SS rer. Germ. N. S. 1 (1922))',MGN3:'Johann von Winterthur, Chronik (MGH SS rer. Germ. N. S. 3 (1924))',MGN4:'Matthias von Neuenburg, Chronik (MGH SS rer. Germ. N. S. 4 (1924–40))',MGN5:'Quellen zum Kreuzzug Friedrichs I. (MGH SS rer. Germ. N. S. 5 (1928))',MGN6:'Levold von Northof, Chronik der Grafen von der Mark (MGH SS rer. Germ. N. S. 6 (1929))',MGN9:'Thietmar von Merseburg, Chronik (MGH SS rer. Germ. N. S. 9 (1935))',MGN10:'Ruotger, Vita Brunonis (MGH SS rer. Germ. N. S. 10 (1951))',MGN11:'Jakob Unrest, Österreichische Chronik (MGH SS rer. Germ. N. S. 11 (1957))',MGN12:'Notker der Stammler, Gesta Karoli (MGH SS rer. Germ. N. S. 12 (1959))',MGN13:'Thomas Ebendorfer, Chronica Austriae (MGH SS rer. Germ. N. S. 13 (1967))',MGN14:'Berthold von Reichenau und Bernold von Konstanz, Chroniken (MGH SS rer. Germ. N. S. 14 (2003))',MGN15:'Kölner Weltchronik 1273/88–1376 (MGH SS rer. Germ. N. S. 15 (1996))',MGN16:'Thomas Ebendorfer, Chronica pontificum Romanorum (MGH SS rer. Germ. N. S. 16 (1994))',MGN17:'Weltchronik des Mönchs Albert (MGH SS rer. Germ. N. S. 17 (1998))',MGN18A:'Thomas Ebendorfer, Chronica regum Romanorum (1) (MGH SS rer. Germ. N. S. 18,1 (2003))',MGN18B:'Thomas Ebendorfer, Chronica regum Romanorum (2) (MGH SS rer. Germ. N. S. 18,2 (2003))',MGS2:'Adam von Bremen, Hamburgische Kirchengeschichte (MGH SS rer. Germ. 2 (1917))',MGS9:'Annales Marbacenses (MGH SS rer. Germ. 9 (1907))',MGS10:'Annales Mettenses priores (MGH SS rer. Germ. 10 (1905))',MGS12:'Annales Xantenses et Annales Vedastini (MGH SS rer. Germ. 12 (1909))',MGS13:'Arbeo von Freising, Vitae Haimhrammi et Corbiniani (MGH SS rer. Germ. 13 (1920))',MGS16:'Burchard von Ursberg, Chronik (MGH SS rer. Germ. 16 (1916))',MGS19:'Bayerische Chroniken des 14. Jahrhunderts (MGH SS rer. Germ. 19 (1918))',MGS24:'Ecbasis cuiusdam captivi (MGH SS rer. Germ. 24 (1935))',MGS25:'Einhard, Vita Karoli Magni (MGH SS rer. Germ. 25 (1911))',MGS31:'Heinrich von Lettland, Livländische Chronik (MGH SS rer. Germ. 31 (1955))',MGS32:'Helmold von Bosau, Slawenchronik (MGH SS rer. Germ. 32 (1937))',MGS34:'Hrotsvit von Gandersheim, Werke (MGH SS rer. Germ. 34 (1902))',MGS36A:'Johann von Viktring, Liber certarum historiarum (1) (MGH SS rer. Germ. 36,1 (1909))',MGS36B:'Johann von Viktring, Liber certarum historiarum (2) (MGH SS rer. Germ. 36,2 (1910))',MGS40:'Die Cambridger Lieder (MGH SS rer. Germ. 40 (1926))',MGS42:'Monumenta Erphesfurtensia (MGH SS rer. Germ. 42 (1899))',MGS44:'Nithard, Historiarum libri IIII (MGH SS rer. Germ. 44 (1907))',MGS45:'Otto von Freising, Chronica sive Historia de duabus civitatibus (MGH SS rer. Germ. 45 (1912))',MGS46:'Otto von Freising und Rahewin, Gesta Friderici I. (MGH SS rer. Germ. 46 (1912))',MGS47:'Otto von St. Blasien, Chronik (MGH SS rer. Germ. 47 (1912))',MGS56:'Norbert von Iburg, Vita Bennonis II. (MGH SS rer. Germ. 56 (1902))',MGS57:'Vitae sancti Bonifatii (MGH SS rer. Germ. 57 (1905))',MGS58:'Vita Heinrici IV. imperatoris (MGH SS rer. Germ. 58 (1899))',MGS59:'Vita Meinwerci episcopi Patherbrunnensis (MGH SS rer. Germ. 59 (2001))',MGS60:'Widukind von Corvey, Sachsengeschichte (MGH SS rer. Germ. 60 (1935))',MGS61:'Wipo, Werke (MGH SS rer. Germ. 61 (1915))',MGS63:'Gunther von Pairis, Ligurinus (MGH SS rer. Germ. 63 (1987))',MGS64:'Thegan, Gesta Hludowici; Astronomus, Vita Hludowici (MGH SS rer. Germ. 64 (1995))',MGS66:'Vitae Mathildis reginae (MGH SS rer. Germ. 66 (1994))',MGS69:'Vita sancti Heinrici regis (MGH SS rer. Germ. 69 (1999))',MGS71:'Prüfeninger Vita Bischof Ottos I. von Bamberg (MGH SS rer. Germ. 71 (1989))',MGS72:'Annales Quedlinburgenses (MGH SS rer. Germ. 72 (2004))',MGS73:'Lantbert von Deutz, Vita Heriberti u. a. (MGH SS rer. Germ. 73 (2001))',MGS75:'Ratpert, St. Galler Klostergeschichten (MGH SS rer. Germ. 75 (2002))',RI:'Richental, Konzilschronik (MGH)',LI:'Lirer, Schwäbische Chronik (Druck 1486)',BC1:'Basler Chroniken 1 (1872)',BC2:'Basler Chroniken 2 (1880)',BC3:'Basler Chroniken 3 (1887)',BC4:'Basler Chroniken 4 (1890)',BC5:'Basler Chroniken 5 (1895)',BC6:'Basler Chroniken 6 (1902)',ZC1:'Zimmerische Chronik 1',ZC2:'Zimmerische Chronik 2',ZC3:'Zimmerische Chronik 3',ZC4:'Zimmerische Chronik 4',BS1:'Braunschweig 1 (CDS 6)',MD1:'Magdeburg 1 (CDS 7)',S1:'Straßburg 1 (CDS 8)',S2:'Straßburg 2 (CDS 9)',K1:'Köln 1 (CDS 12)',K2:'Köln 2 (CDS 13)',K3:'Köln 3 (CDS 14)',BS2:'Braunschweig 2 (CDS 16)',MZ1:'Mainz 1 (CDS 17)',MZ2:'Mainz 2 (CDS 18)',L1:'Lübeck 1 (CDS 19)',DN:'Dortmund, Neuss (CDS 20)',SO:'Soest (CDS 21)',SD:'Soest, Duisburg (CDS 24)',L2:'Lübeck 2 (CDS 26)',MD2:'Magdeburg 2 (CDS 27)',LG:'Lüneburg (CDS 36)',N1:'Nürnberg 1 (CDS 1)',N2:'Nürnberg 2 (CDS 2)',N3:'Nürnberg 3 (CDS 3)',N4:'Nürnberg 4 (CDS 10)',N5:'Nürnberg 5 (CDS 11)',R1:'Bayerische Städte (CDS 15)',A1:'Augsburg 1 (CDS 4)',A2:'Augsburg 2 (CDS 5)',A3:'Augsburg 3 (CDS 22)',A4:'Augsburg 4 (CDS 23)',A5:'Augsburg 5 (CDS 25)',A6:'Augsburg 6 (CDS 29)',A7:'Augsburg 7 (CDS 32)',A8:'Augsburg 8 (CDS 33)',A9:'Augsburg 9 (CDS 34)'};
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $ = id => document.getElementById(id);
+
+/* ---------- Ansicht wechseln ---------- */
+function route() {
+  const v = location.hash === '#suche' ? 'suche' : 'belege';
+  $('view-belege').hidden = v !== 'belege';
+  $('view-suche').hidden = v !== 'suche';
+  for (const t of ['belege', 'suche']) {
+    if (t === v) $('tab-' + t).setAttribute('aria-current', 'page'); else $('tab-' + t).removeAttribute('aria-current');
+  }
+  if (v === 'suche') loadKorpus();
+}
+window.addEventListener('hashchange', route);
+
+/* ---------- Belege ---------- */
+let B = [], C = {}, shownB = 0, filteredB = [];
+const bewState = new Set(['Beleg', 'Randbeleg', 'unsicher']);
+function pillClass(b) { return b.startsWith('Glocke') ? 'p-Glocke' : 'p-' + b; }
+
+fetch('data/belege.json').then(r => r.json()).then(d => {
+  d.cols.forEach((c, i) => C[c] = i);
+  B = d.rows;
+  const bews = ['Beleg', 'Randbeleg', 'Glocke/Signal', 'unsicher'];
+  const counts = {}; B.forEach(r => counts[r[C['Bewertung']]] = (counts[r[C['Bewertung']]] || 0) + 1);
+  $('chips-bew').innerHTML = bews.filter(b => counts[b]).map(b =>
+    `<button type="button" class="chip" data-b="${esc(b)}" aria-pressed="${bewState.has(b)}">${esc(b)} · ${counts[b]}</button>`).join('');
+  $('chips-bew').addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    const k = b.dataset.b; bewState.has(k) ? bewState.delete(k) : bewState.add(k);
+    b.setAttribute('aria-pressed', bewState.has(k)); renderB();
+  });
+  const bereiche = [...new Set(B.map(r => r[C['Bereich']]))].sort();
+  $('f-bereich').innerHTML += bereiche.map(b => `<option>${esc(b)}</option>`).join('');
+  const staedte = [...new Set(B.map(r => r[C['Stadt']]))].sort();
+  $('f-stadt').innerHTML += staedte.map(b => `<option>${esc(b)}</option>`).join('');
+  const baende = [...new Set(B.map(r => r[C['Band']]))].sort();
+  $('f-band').innerHTML += baende.map(b => `<option>${esc(b)}</option>`).join('');
+  ['f-stadt','f-bereich','f-band','f-von','f-bis','f-text'].forEach(id => $(id).addEventListener('input', renderB));
+  renderB();
+}).catch(() => { $('list-belege').innerHTML = '<p class="err">Die Belegdaten konnten nicht geladen werden. Bitte Seite neu laden.</p>'; });
+
+function quoteHTML(q) {
+  const i = q.indexOf('«'), j = q.indexOf('»');
+  if (i < 0 || j < i) return esc(q);
+  return (i > 0 ? '…' : '') + esc(q.slice(0, i)) + '<mark>' + esc(q.slice(i + 1, j)) + '</mark>' + esc(q.slice(j + 1)) + '…';
+}
+function renderB() {
+  const bereich = $('f-bereich').value, band = $('f-band').value, stadt = $('f-stadt').value;
+  const von = +$('f-von').value || 0, bis = +$('f-bis').value || 9999;
+  const t = $('f-text').value.trim().toLowerCase();
+  filteredB = B.filter(r => {
+    if (favOnly && !FAV.has(favKey(r))) return false;
+    if (!favOnly && !bewState.has(r[C['Bewertung']])) return false;
+    if (stadt && r[C['Stadt']] !== stadt) return false;
+    if (bereich && r[C['Bereich']] !== bereich) return false;
+    if (band && r[C['Band']] !== band) return false;
+    const y = r[C['Jahr (geschätzt)']];
+    if ((von || bis < 9999) && (y == null || y < von || y > bis)) return false;
+    if (t) {
+      const hay = (r[C['Kurzbeschreibung']] + ' ' + r[C['Zitat (OCR, Treffer in «»)']] + ' ' + r[C['Kategorie']] + ' ' + r[C['Werk']] + ' ' + r[C['Suchbegriffe']]).toLowerCase();
+      if (!hay.includes(t)) return false;
+    }
+    return true;
+  }).sort((a, b) => (a[C['Jahr (geschätzt)']] ?? 9999) - (b[C['Jahr (geschätzt)']] ?? 9999));
+  shownB = 0; $('list-belege').innerHTML = ''; moreB();
+  $('st-belege').textContent = `${filteredB.length} von ${B.length} Fundstellen${favOnly ? ' (nur Favoriten, alle Bewertungen)' : ''} · nach geschätztem Jahr sortiert`;
+  $('fav-n').textContent = FAV.size;
+}
+function moreB() {
+  const chunk = filteredB.slice(shownB, shownB + 60);
+  $('list-belege').insertAdjacentHTML('beforeend', chunk.map(r => `
+    <article class="item">
+      <button type="button" class="fav" data-k="${esc(favKey(r))}" aria-pressed="${FAV.has(favKey(r))}" title="${FAV.has(favKey(r)) ? 'Favorit entfernen' : 'Als Favorit markieren'}" aria-label="Favorit">${FAV.has(favKey(r)) ? '★' : '☆'}</button>
+      <div class="year" title="${esc(C['Datierungsgrundlage'] !== undefined ? (r[C['Datierungsgrundlage']] || 'nicht datierbar') : '')}">${r[C['Jahr (geschätzt)']] ?? '–'}${r[C['Randdatum']] ? `<small>${esc(r[C['Randdatum']])}</small>` : ''}</div>
+      <div>
+        <div class="title">${esc(r[C['Kurzbeschreibung']])}</div>
+        <div class="meta">
+          <span class="pill ${pillClass(r[C['Bewertung']])}">${esc(r[C['Bewertung']])}</span>
+          <span>${esc(r[C['Bereich']])} · ${esc(r[C['Kategorie']])}</span>
+          <span>${esc(r[C['Stadt']])}: ${esc(r[C['Werk']])}</span>
+          <span>${esc(r[C['Band']])}, S. ${esc(r[C['Seite']])}, Z. ${esc(r[C['Zeile']])}</span>
+          <span>${esc(r[C['Zone']])}</span>
+          <a href="${esc(r[C['Digitalisat']])}" target="_blank" rel="noopener">Digitalisat öffnen</a>
+        </div>
+        <details><summary>Zitat</summary><p class="quote">${quoteHTML(r[C['Zitat (OCR, Treffer in «»)']])}</p></details>
+      </div>
+    </article>`).join(''));
+  shownB += chunk.length;
+  $('more-belege').hidden = shownB >= filteredB.length;
+}
+$('more-belege').addEventListener('click', moreB);
+
+
+/* ---------- Favoriten ---------- */
+// Schlüssel bleibt bei Neuaufbau der Datenbank stabil (nicht die laufende ID)
+let FAV = new Map(), favOnly = false, favDb = null;
+function favKey(r) {
+  const z = r[C['Zitat (OCR, Treffer in «»)']] || ''; const i = z.indexOf('«'), j = z.indexOf('»');
+  return [r[C['Band']], r[C['Seite']], r[C['Zeile']], i >= 0 && j > i ? z.slice(i + 1, j) : r[C['Suchbegriffe']]].join('|');
+}
+function favId(k) { let h = 2166136261; for (const ch of k) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return 'f' + h.toString(16) + k.length.toString(36); }
+function favRow(k) { return B.find(r => favKey(r) === k); }
+function lsLoad() { try { return JSON.parse(localStorage.getItem('chron-fav') || '[]'); } catch (e) { return []; } }
+function lsSave() { try { localStorage.setItem('chron-fav', JSON.stringify([...FAV.keys()])); } catch (e) {} }
+function favRefresh() {
+  $('fav-n').textContent = FAV.size;
+  document.querySelectorAll('#list-belege .fav').forEach(b => {
+    const on = FAV.has(b.dataset.k); b.setAttribute('aria-pressed', on); b.textContent = on ? '★' : '☆';
+    b.title = on ? 'Favorit entfernen' : 'Als Favorit markieren';
+  });
+  if (favOnly) renderB();
+}
+async function favToggle(k) {
+  const on = !FAV.has(k);
+  if (on) FAV.set(k, true); else FAV.delete(k);
+  favRefresh();
+  if (favDb) {
+    try {
+      const ref = favDb.doc('favoriten/' + favId(k));
+      if (on) {
+        const r = favRow(k) || [];
+        await ref.set({ key: k, band: r[C['Band']] ?? '', seite: String(r[C['Seite']] ?? ''), zeile: r[C['Zeile']] ?? null,
+          stadt: r[C['Stadt']] ?? '', jahr: r[C['Jahr (geschätzt)']] ?? null, beschreibung: r[C['Kurzbeschreibung']] ?? '', zeit: new Date().toISOString() });
+      } else await ref.delete();
+    } catch (e) {
+      if (on) FAV.delete(k); else FAV.set(k, true); favRefresh();
+      $('fav-note').textContent = 'Speichern fehlgeschlagen, bitte noch einmal versuchen.';
+    }
+  } else lsSave();
+}
+$('list-belege').addEventListener('click', e => { const b = e.target.closest('.fav'); if (b) favToggle(b.dataset.k); });
+$('chip-fav').addEventListener('click', () => { favOnly = !favOnly; $('chip-fav').setAttribute('aria-pressed', favOnly); renderB(); });
+lsLoad().forEach(k => FAV.set(k, true));
+$('fav-note').textContent = 'Favoriten werden nur in diesem Browser gespeichert.';
+(async () => {
+  let db = null; try { db = window.claude && await window.claude.use('db'); } catch (e) {}
+  if (!db) return;
+  favDb = db;
+  $('fav-note').textContent = 'Favoriten werden in deinem Konto gespeichert.';
+  let first = true;
+  const t = setTimeout(() => { if (first) $('fav-note').textContent = 'Favoriten konnten nicht geladen werden.'; }, 10000);
+  try {
+    db.collection('favoriten').onSnapshot(snap => {
+      clearTimeout(t);
+      const m = new Map(); (snap.docs || snap).forEach(d => { const v = d.data ? d.data() : d; if (v && v.key) m.set(v.key, true); });
+      first = false;
+      FAV = m; favRefresh();
+    }, () => { clearTimeout(t); $('fav-note').textContent = 'Favoriten konnten nicht geladen werden.'; });
+  } catch (e) { clearTimeout(t); }
+})();
+
+/* ---------- Volltextsuche ---------- */
+let K = null, kLoading = false, hitsS = [], shownS = 0, lastRe = null;
+function link(vol, seq) {
+  const s = K.vols[vol].src;
+  if (s.startsWith('mgh:')) return 'https://edition.mgh.de/001/html/1a.html';
+  if (s.startsWith('ws:Lirer|')) return 'https://de.wikisource.org/wiki/Seite:' + s.split('|')[1].replace(/ /g,'_') + '/' + seq;
+  if (s.startsWith('ws:')) { const b = s.match(/Band (\d)/)[1]; return `https://de.wikisource.org/wiki/Seite:De_Zimmerische_Chronik_${b}_${String(seq).padStart(3,'0')}.jpg`; }
+  if (s.startsWith('ia:')) return `https://archive.org/details/${s.slice(3)}/page/n${seq - 1}/mode/1up`;
+  return s.startsWith('bsb') ? `https://www.digitale-sammlungen.de/de/view/${s}?page=${seq}` : `https://digibus.ub.uni-stuttgart.de/viewer/image/${s}/${seq}/`;
+}
+function loadKorpus() {
+  if (K || kLoading) return; kLoading = true;
+  $('list-suche').innerHTML = '<div class="loading">Korpus wird geladen (ca. 110 MB, das kann etwas dauern) …</div>';
+  fetch('data/korpus_index.json').then(r => r.json()).then(ix => Promise.all(Array.from({length: ix.parts}, (_, i) => fetch(`data/korpus${i + 1}.json`).then(r => r.json())))).then(ps => ({vols: ps[0].vols, zones: [].concat(...ps.map(p => p.zones))})).then(d => {
+    K = d;
+    const vs = Object.keys(K.vols).sort();
+    $('s-band').innerHTML += vs.map(v => `<option value="${v}">${esc(VOLNAME[v] || v)}</option>`).join('');
+    $('list-suche').innerHTML = `<div class="loading">${K.zones.length.toLocaleString('de-DE')} Textabschnitte geladen. Suchbegriff eingeben.</div>`;
+    if ($('s-q').value.trim()) search();
+  }).catch(() => { $('list-suche').innerHTML = '<p class="err">Das Korpus konnte nicht geladen werden. Bitte Seite neu laden.</p>'; kLoading = false; });
+}
+function search() {
+  if (!K) return;
+  const q = $('s-q').value.trim(); if (!q) return;
+  let re;
+  try { re = new RegExp(q, 'gi'); } catch (e) { $('st-suche').innerHTML = `<span class="err">Der Ausdruck ist ungültig: ${esc(e.message)}</span>`; return; }
+  const band = $('s-band').value, zone = $('s-zone').value, kind = $('s-kind').value;
+  hitsS = [];
+  for (const [vol, pn, seq, z, k, text] of K.zones) {
+    if (band && vol !== band) continue;
+    if (zone === 'text' && z !== 'text') continue;
+    if (zone === 'notes' && z === 'text') continue;
+    if (kind && k !== kind) continue;
+    re.lastIndex = 0; let m;
+    while ((m = re.exec(text)) !== null) {
+      if (m[0] === '') { re.lastIndex++; continue; }
+      hitsS.push([vol, pn, seq, z, text, m.index, m.index + m[0].length]);
+      if (hitsS.length > 5000) break;
+    }
+    if (hitsS.length > 5000) break;
+  }
+  $('st-suche').textContent = hitsS.length > 5000 ? 'Mehr als 5000 Treffer, bitte die Suche eingrenzen.' : `${hitsS.length} Treffer`;
+  shownS = 0; $('list-suche').innerHTML = ''; moreS();
+}
+const ZN = {text: 'Quellentext', app: 'Anmerkung', comm: 'Anmerkung'};
+function moreS() {
+  const chunk = hitsS.slice(shownS, shownS + 80);
+  $('list-suche').insertAdjacentHTML('beforeend', chunk.map(([vol, pn, seq, z, text, a, b]) => `
+    <div class="hit">
+      <div class="meta"><span>${esc(VOLNAME[vol] || vol)}, S. ${esc(pn)}</span><span>${ZN[z] || z}</span>
+        <a href="${link(vol, seq)}" target="_blank" rel="noopener">Digitalisat öffnen</a></div>
+      <p class="quote">${a > 180 ? '…' : ''}${esc(text.slice(Math.max(0, a - 180), a))}<mark>${esc(text.slice(a, b))}</mark>${esc(text.slice(b, b + 180))}${b + 180 < text.length ? '…' : ''}</p>
+    </div>`).join(''));
+  shownS += chunk.length;
+  $('more-suche').hidden = shownS >= hitsS.length;
+}
+$('more-suche').addEventListener('click', moreS);
+$('f-suche').addEventListener('submit', e => { e.preventDefault(); search(); });
+['s-band','s-zone','s-kind'].forEach(id => $(id).addEventListener('change', search));
+$('f-belege').addEventListener('submit', e => e.preventDefault());
+
+route();
+</script>
+</body>
+</html>
