@@ -12,7 +12,7 @@ LA_W = re.compile(r'\b(?:et|in|est|ad|cum|non|qui|quod|sed|eius|ut|per|ab|ex|qua
 
 SERIES = {  # Bandnummer in der Gesamtreihe CDS
     'N1': 1, 'N2': 2, 'N3': 3, 'N4': 10, 'N5': 11, 'R1': 15,
-    **{k: 'MGH' for k in MGH_META}, 'WB1': 'Weinsberg', 'WB2': 'Weinsberg', 'WB3': 'Weinsberg', 'WB4': 'Weinsberg', 'SP': 'Spalatin', 'LR': 'Lucas Rem', 'SA1': 'Sastrow', 'SA2': 'Sastrow', 'SA3': 'Sastrow', 'LE': 'Leodius', 'RI': 'Richental', 'LI': 'Lirer', 'BC1': 'Basel 1', 'BC2': 'Basel 2', 'BC3': 'Basel 3', 'BC4': 'Basel 4', 'BC5': 'Basel 5', 'BC6': 'Basel 6', 'ZC1': 'Zimmern', 'ZC2': 'Zimmern', 'ZC3': 'Zimmern', 'ZC4': 'Zimmern',
+    **{k: 'MGH' for k in MGH_META}, 'WB1': 'Weinsberg', 'WB2': 'Weinsberg', 'WB3': 'Weinsberg', 'WB4': 'Weinsberg', 'SP': 'Spalatin', 'LR': 'Lucas Rem', 'GM1': 'Gemeiner', 'GM2': 'Gemeiner', 'GM3': 'Gemeiner', 'GM4': 'Gemeiner', 'AR': 'Andreas von Regensburg', 'SA1': 'Sastrow', 'SA2': 'Sastrow', 'SA3': 'Sastrow', 'LE': 'Leodius', 'RI': 'Richental', 'LI': 'Lirer', 'BC1': 'Basel 1', 'BC2': 'Basel 2', 'BC3': 'Basel 3', 'BC4': 'Basel 4', 'BC5': 'Basel 5', 'BC6': 'Basel 6', 'ZC1': 'Zimmern', 'ZC2': 'Zimmern', 'ZC3': 'Zimmern', 'ZC4': 'Zimmern',
     'BS1': 6, 'MD1': 7, 'S1': 8, 'S2': 9, 'K1': 12, 'K2': 13, 'K3': 14, 'BS2': 16, 'MZ1': 17, 'MZ2': 18,
     'L1': 19, 'DN': 20, 'SO': 21, 'SD': 24, 'L2': 26, 'MD2': 27, 'LG': 36,
     'A1': 4, 'A2': 5, 'A3': 22, 'A4': 23, 'A5': 25, 'A6': 29, 'A7': 32, 'A8': 33, 'A9': 34,
@@ -269,6 +269,23 @@ WORKS = {
     'WB2': [(1, 'Hermann von Weinsberg, Gedenkbuch', 'Text')],
     'WB3': [(1, 'Hermann von Weinsberg, Liber senectutis', 'Text')],
     'WB4': [(1, 'Hermann von Weinsberg, Liber senectutis', 'Text')],
+    'GM1': [(1, 'Carl Theodor Gemeiner, Regensburgische Chronik Bd. 1 (500–1332)', 'Text')],
+    'GM2': [(1, 'Carl Theodor Gemeiner, Regensburgische Chronik Bd. 2 (1333–1429)', 'Text')],
+    'GM3': [(1, 'Carl Theodor Gemeiner, Regensburgische Chronik Bd. 3 (1430–1496)', 'Text')],
+    'GM4': [(1, 'Carl Theodor Gemeiner, Regensburgische Chronik Bd. 4 (1497–1525)', 'Text')],
+    'AR': [(1, 'Andreas von Regensburg, Chronica pontificum et imperatorum Romanorum (bis 1422)', 'Text'),
+           (159, 'Andreas von Regensburg, Concilium Constantiense (1414–1418)', 'Text'),
+           (287, 'Andreas von Regensburg, Concilium provinciale (1419)', 'Text'),
+           (301, 'Andreas von Regensburg, Diarium sexennale (1422–1427)', 'Text'),
+           (343, 'Andreas von Regensburg, Chronica Husitarum (1419–1430)', 'Text'),
+           (461, 'Andreas von Regensburg, Fortsetzung der Chronica pontificum (1422–1438)', 'Text'),
+           (503, 'Andreas von Regensburg, Chronica de principibus terrae Bavarorum (bis 1427)', 'Text'),
+           (565, 'Andreas von Regensburg, Fortsetzung der Chronica de principibus (1427–1438)', 'Text'),
+           (589, 'Andreas von Regensburg, Chronik von den Fürsten zu Bayern (bis 1428)', 'Text'),
+           (657, 'Andreas von Regensburg, Dialogus de haeresi bohemica (1430)', 'Text'),
+           (693, 'Andreas von Regensburg, Compendium de condicione civitatis Ratisponensis (um 1430)', 'Text'),
+           (700, 'Andreas von Regensburg, Anhang', 'Beilage'),
+           (716, '—', 'Glossar/Register')],
     'LR': [(1, 'Lucas Rem, Tagebuch 1494–1541', 'Text')],
     'SA1': [(1, 'Bartholomäus Sastrow, Herkommen, Geburt und Lauf seines Lebens', 'Text')],
     'SA2': [(1, 'Bartholomäus Sastrow, Herkommen, Geburt und Lauf seines Lebens', 'Text')],
@@ -322,7 +339,7 @@ SEQ_WORKS = {'LI': [(1, 'Thomas Lirer, Schwäbische Chronik (Druck Ulm 1485/86)'
 # Bände ohne verlässliche Zeilenzählung im OCR: Quelle/Herausgeber nach Abschnitt
 BY_SECTION = {'A6', 'A7', 'A8', 'A9', 'K1'}
 # Seitenbereiche (gedruckte Seitenzahl), die sicher Quellentext sind (Verse ohne erkannte Zeilenzählung)
-FORCE_QUELLE = {'WB1': [(1, 368)], 'WB2': [(1, 383)], 'WB3': [(1, 410)], 'WB4': [(1, 299)], 'SP': [(31, 244)], 'LR': [(25, 100)], 'SA1': [(163, 594)], 'SA2': [(43, 745)], 'SA3': [(49, 372)], 'LE': [(14, 317)], 'SO': [(1, 172), (182, 276), (282, 336), (340, 412)], 'DN': [(509, 614)]}
+FORCE_QUELLE = {'WB1': [(1, 368)], 'WB2': [(1, 383)], 'WB3': [(1, 410)], 'WB4': [(1, 299)], 'SP': [(31, 244)], 'LR': [(25, 100)], 'GM1': [(11, 576)], 'GM2': [(7, 482)], 'GM3': [(13, 876)], 'GM4': [(67, 624)], 'AR': [(137, 851)], 'SA1': [(163, 594)], 'SA2': [(43, 745)], 'SA3': [(49, 372)], 'LE': [(14, 317)], 'SO': [(1, 172), (182, 276), (282, 336), (340, 412)], 'DN': [(509, 614)]}
 
 
 def lookup(vol, page_no):

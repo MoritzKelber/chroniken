@@ -8,7 +8,7 @@ Chroniken bis 1700.
 
 ## Inhalt
 
-- **Belege** (`data/belege.json`): 3.546 gesichtete Fundstellen mit Bewertung
+- **Belege** (`data/belege.json`): 3.769 gesichtete Fundstellen mit Bewertung
   (Musikbeleg, Glocke/Signal, Randbeleg), geschätzter Datierung und Datierungsgrundlage,
   Band, Seite, Zeile, Stadt, Werk, Textbereich, Zitat und Link zum Digitalisat.
 - **Volltext** (`data/korpus*.json`, ca. 110 MB): alle indexierten Seiten zum Durchsuchen,
@@ -26,6 +26,9 @@ Chroniken bis 1700.
 - Das Buch Weinsberg (Bd. 1–4); Spalatin, Leben Friedrichs des Weisen;
   Leodius, Annales Palatini; Sastrow, Herkommen und Lauf seines Lebens (3 Teile);
   Tagebuch des Lucas Rem
+- Regensburg: Andreas von Regensburg, Sämtliche Werke (hg. Leidinger 1903);
+  Carl Theodor Gemeiner, Reichsstadt Regensburgische Chronik (4 Bände, 1800–1824;
+  spätere Darstellung bis 1525, mit zahlreichen Zitaten aus den Ratsakten)
 
 Volltexte: OCR der Münchener Digitalisierungsbibliothek (MDZ), digibus (UB Stuttgart),
 Internet Archive und Wikisource; Augsburg Bd. 6 und 7 eigene Fraktur-OCR (Tesseract).

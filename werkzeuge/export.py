@@ -19,7 +19,7 @@ sys.path.insert(0, __import__('os').path.dirname(__file__))
 from mgh_meta import META as MGH_META, COMPOSED as MGH_COMPOSED
 for _k, _v in MGH_META.items():
     VOLNAME[_k] = _v[1]
-VOLNAME.update({'WB1': 'Buch Weinsberg 1 (1886)', 'WB2': 'Buch Weinsberg 2 (1887)', 'WB3': 'Buch Weinsberg 3 (1897)', 'WB4': 'Buch Weinsberg 4 (1898)', 'SP': 'Spalatins historischer Nachlass 1 (1851)', 'LR': 'Tagebuch des Lucas Rem (1861)', 'KD1': 'Kölderer, Chronik Teil 1 (Cod. S. 39)', 'KD2': 'Kölderer, Chronik Teil 2 (Cod. S. 40)', 'KD3': 'Kölderer, Chronik Teil 3 (Cod. S. 41)', 'KD4': 'Kölderer, Chronik Teil 4 (Cod. S. 42)', 'KD5': 'Kölderer, Chronik Teil 5 (Cod. S. 43)', 'KD6': 'Kölderer, Chronik Teil 6 (Cod. S. 44)', 'SA1': 'Sastrow, Herkommen 1 (1823)', 'SA2': 'Sastrow, Herkommen 2 (1824)', 'SA3': 'Sastrow, Herkommen 3 (1824)', 'LE': 'Leodius, Annales Palatini (1665)'})
+VOLNAME.update({'WB1': 'Buch Weinsberg 1 (1886)', 'WB2': 'Buch Weinsberg 2 (1887)', 'WB3': 'Buch Weinsberg 3 (1897)', 'WB4': 'Buch Weinsberg 4 (1898)', 'SP': 'Spalatins historischer Nachlass 1 (1851)', 'LR': 'Tagebuch des Lucas Rem (1861)', 'GM1': 'Gemeiner, Regensburgische Chronik 1 (1800)', 'GM2': 'Gemeiner, Regensburgische Chronik 2 (1803)', 'GM3': 'Gemeiner, Regensburgische Chronik 3 (1821)', 'GM4': 'Gemeiner, Regensburgische Chronik 4 (1824)', 'AR': 'Andreas von Regensburg, Sämtliche Werke (1903)', 'SA1': 'Sastrow, Herkommen 1 (1823)', 'SA2': 'Sastrow, Herkommen 2 (1824)', 'SA3': 'Sastrow, Herkommen 3 (1824)', 'LE': 'Leodius, Annales Palatini (1665)'})
 src = dict(c.execute('select vol, source_id from volumes'))
 ZONE = {'text': 'Quellentext', 'app': 'Anmerkung (Lesarten/Kommentar)', 'comm': 'Anmerkung (Kommentar)', 'head': 'Kolumnentitel'}
 REL = {'J': 'Beleg', 'R': 'Randbeleg', 'G': 'Glocke/Signal', '?': 'unsicher'}
@@ -88,6 +88,7 @@ def stadt(vol, work):
     if vol.startswith('WB'): return 'Köln'
     if vol == 'SP': return 'Kursachsen (Spalatin)'
     if vol == 'LR' or vol.startswith('KD'): return 'Augsburg'
+    if vol.startswith('GM') or vol == 'AR': return 'Regensburg'
     if vol.startswith('SA'): return 'Stralsund (Sastrow)'
     if vol == 'LE': return 'Kurpfalz (Heidelberg)'
     if vol.startswith('A'): return 'Augsburg'
@@ -231,7 +232,7 @@ for hid, rel, typ, note, vol, seq, pn, lf, zone, work, part, yr, mg, terms, ctx,
                 est, basis = (lo + hi) // 2, f'Werkspanne {lo}–{hi} (Mitte)'
             elif est is None and vol in MGH_COMPOSED:
                 est, basis = MGH_COMPOSED[vol], 'Abfassungszeit des Werks (ungefähr)'
-    if vol.startswith('KD') and not basis.startswith('Jahresangabe'):
+    if vol.startswith(('KD', 'GM')) and not basis.startswith('Jahresangabe'):
         # Kölderer: Jahr steht meist in einer früheren Überschrift; rückwärts über die Blätter suchen
         for s_ in range(seq - 1, max(seq - 25, 0), -1):
             yy = [int(y) for y in YEAR.findall(zt.get((vol, s_, 'text'), '')) if lo <= int(y) <= hi]

@@ -137,7 +137,7 @@ PAT_L = {cat: re.compile('|'.join('(?:%s)' % p for p in pats), re.I) for cat, pa
 def patterns_for(vol):
     if vol.startswith(OLD_VOLS):
         return list(PAT.items())
-    if vol.startswith('MG') or vol in ('LE', 'SP'):
+    if vol.startswith('MG') or vol in ('LE', 'SP', 'AR'):
         return list(PAT.items()) + list(PAT_X.items()) + list(PAT_L.items())
     return list(PAT.items()) + list(PAT_X.items())
 
