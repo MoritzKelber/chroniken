@@ -4,7 +4,7 @@ import sqlite3, re, json, csv, sys
 db = sys.argv[1]
 c = sqlite3.connect(db)
 VOLNAME = {'N1': 'Nürnberg 1 (CDS 1, 1862)', 'N2': 'Nürnberg 2 (CDS 2, 1864)', 'N3': 'Nürnberg 3 (CDS 3, 1864)',
-           'N4': 'Nürnberg 4 (CDS 10, 1872)', 'N5': 'Nürnberg 5 (CDS 11, 1874)', 'R1': 'Bayerische Städte (CDS 15, 1878)','A1': 'Augsburg 1 (CDS 4, 1865)', 'A2': 'Augsburg 2 (CDS 5, 1866)', 'A3': 'Augsburg 3 (CDS 22, 1892)',
+           'N4': 'Nürnberg 4 (CDS 10, 1872)', 'N5': 'Nürnberg 5 (CDS 11, 1874)', 'R1': 'Regensburg, Landshut, Mühldorf, München (CDS 15, 1878)','A1': 'Augsburg 1 (CDS 4, 1865)', 'A2': 'Augsburg 2 (CDS 5, 1866)', 'A3': 'Augsburg 3 (CDS 22, 1892)',
            'A4': 'Augsburg 4 (CDS 23, 1894)', 'A5': 'Augsburg 5 (CDS 25, 1896)', 'A6': 'Augsburg 6 (CDS 29, 1906)', 'A7': 'Augsburg 7 (CDS 32, 1917)', 'A8': 'Augsburg 8 (CDS 33, 1928)',
            'A9': 'Augsburg 9 (CDS 34, 1929)',
            'RI': 'Richental, Konzilschronik (MGH 2019)', 'LI': 'Lirer, Schwäbische Chronik (Druck 1486)', 'BC1': 'Basler Chroniken 1 (1872)', 'BC2': 'Basler Chroniken 2 (1880)', 'BC3': 'Basler Chroniken 3 (1887)', 'BC4': 'Basler Chroniken 4 (1890)', 'BC5': 'Basler Chroniken 5 (1895)', 'BC6': 'Basler Chroniken 6 (1902)', 'ZC1': 'Zimmerische Chronik 1 (1881)', 'ZC2': 'Zimmerische Chronik 2 (1881)',
@@ -19,7 +19,7 @@ sys.path.insert(0, __import__('os').path.dirname(__file__))
 from mgh_meta import META as MGH_META, COMPOSED as MGH_COMPOSED
 for _k, _v in MGH_META.items():
     VOLNAME[_k] = _v[1]
-VOLNAME.update({'WB1': 'Buch Weinsberg 1 (1886)', 'WB2': 'Buch Weinsberg 2 (1887)', 'WB3': 'Buch Weinsberg 3 (1897)', 'WB4': 'Buch Weinsberg 4 (1898)', 'SP': 'Spalatins historischer Nachlass 1 (1851)', 'LR': 'Tagebuch des Lucas Rem (1861)', 'SA1': 'Sastrow, Herkommen 1 (1823)', 'SA2': 'Sastrow, Herkommen 2 (1824)', 'SA3': 'Sastrow, Herkommen 3 (1824)', 'LE': 'Leodius, Annales Palatini (1665)'})
+VOLNAME.update({'WB1': 'Buch Weinsberg 1 (1886)', 'WB2': 'Buch Weinsberg 2 (1887)', 'WB3': 'Buch Weinsberg 3 (1897)', 'WB4': 'Buch Weinsberg 4 (1898)', 'SP': 'Spalatins historischer Nachlass 1 (1851)', 'LR': 'Tagebuch des Lucas Rem (1861)', 'KD1': 'Kölderer, Chronik Teil 1 (Cod. S. 39)', 'KD2': 'Kölderer, Chronik Teil 2 (Cod. S. 40)', 'KD3': 'Kölderer, Chronik Teil 3 (Cod. S. 41)', 'KD4': 'Kölderer, Chronik Teil 4 (Cod. S. 42)', 'KD5': 'Kölderer, Chronik Teil 5 (Cod. S. 43)', 'KD6': 'Kölderer, Chronik Teil 6 (Cod. S. 44)', 'SA1': 'Sastrow, Herkommen 1 (1823)', 'SA2': 'Sastrow, Herkommen 2 (1824)', 'SA3': 'Sastrow, Herkommen 3 (1824)', 'LE': 'Leodius, Annales Palatini (1665)'})
 src = dict(c.execute('select vol, source_id from volumes'))
 ZONE = {'text': 'Quellentext', 'app': 'Anmerkung (Lesarten/Kommentar)', 'comm': 'Anmerkung (Kommentar)', 'head': 'Kolumnentitel'}
 REL = {'J': 'Beleg', 'R': 'Randbeleg', 'G': 'Glocke/Signal', '?': 'unsicher'}
