@@ -8,7 +8,7 @@ Chroniken bis 1700.
 
 ## Inhalt
 
-- **Belege** (`data/belege.json`): 3.769 gesichtete Fundstellen mit Bewertung
+- **Belege** (`data/belege.json`): 3.273 gesichtete Fundstellen mit Bewertung
   (Musikbeleg, Glocke/Signal, Randbeleg), geschätzter Datierung und Datierungsgrundlage,
   Band, Seite, Zeile, Stadt, Werk, Textbereich, Zitat und Link zum Digitalisat.
 - **Volltext** (`data/korpus*.json`, ca. 110 MB): alle indexierten Seiten zum Durchsuchen,
@@ -42,7 +42,9 @@ Die Texterkennung ist ungeprüft; Zitate bitte am Digitalisat kontrollieren.
    und Latein.
 3. Manuelle Sichtung jedes Treffers im Quellentext; Bewertungen in
    `bewertungen/decisions_keyed_all.json`.
-4. Datierung aus Jahresangaben im Satz, im vorangehenden Text, aus Randdaten,
+4. Mehrere Suchtreffer im selben Abschnitt werden zu einem Beleg zusammengefasst
+   (`werkzeuge/merge_duplicates.py`).
+5. Datierung aus Jahresangaben im Satz, im vorangehenden Text, aus Randdaten,
    Kolumnentiteln oder dem Berichtszeitraum des Werks.
 
 Die Skripte liegen in `werkzeuge/` (`rebuild.sh` baut die Datenbank aus den OCR-Dateien,

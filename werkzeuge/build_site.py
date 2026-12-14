@@ -9,6 +9,8 @@ os.makedirs(DST+'data',exist_ok=True)
 b=json.load(open(SRC+'data/belege.json')); ci=b['cols'].index('Band')
 b['rows']=[r for r in b['rows'] if EXCL_NAME not in str(r[ci])]
 json.dump(b,open(DST+'data/belege.json','w'),ensure_ascii=False,separators=(',',':'))
+import subprocess
+subprocess.run([sys.executable,os.path.join(os.path.dirname(__file__),'merge_duplicates.py'),DST+'data/belege.json'],check=True)
 vols={};zones=[]
 for i in range(1,json.load(open(SRC+'data/korpus_index.json'))['parts']+1):
     k=json.load(open(SRC+f'data/korpus{i}.json'))
@@ -34,10 +36,9 @@ open(DST+'index.html','w').write(h)
 if len(sys.argv)>3:
     import openpyxl,csv
     os.makedirs(DST+'download',exist_ok=True)
-    wb=openpyxl.load_workbook(sys.argv[3]); ws=wb.active
-    hdr=[c.value for c in ws[1]]; bi=hdr.index('Band')
-    for r in [r for r in range(ws.max_row,1,-1) if EXCL_NAME in str(ws.cell(r,bi+1).value)]: ws.delete_rows(r)
+    m=json.load(open(DST+'data/belege.json'))   # zusammengefasste Belege
+    wb=openpyxl.Workbook(); ws=wb.active; ws.title='Belege'; ws.append(m['cols'])
+    for row in m['rows']: ws.append(row)
     wb.save(DST+'download/musikbelege.xlsx')
-    w=csv.writer(open(DST+'download/musikbelege.csv','w',newline='',encoding='utf-8-sig'))
-    for row in ws.iter_rows(values_only=True): w.writerow(row)
+    w=csv.writer(open(DST+'download/musikbelege.csv','w',newline='',encoding='utf-8-sig')); w.writerow(m['cols']); w.writerows(m['rows'])
 print(len(b['rows']),'Belege;',len(zones),'Zonen;',len(parts),'Korpusteile;',round(tot/1e6),'MB')
